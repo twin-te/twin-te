@@ -1,8 +1,5 @@
 name: cd-production
 on:
-  push:
-    tags:
-      - "*"
   workflow_dispatch:
 
 jobs:
@@ -108,3 +105,17 @@ jobs:
       - name: Deploy to DB Server
         run: |
           ssh ${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_DB_HOST }} -p ${{ secrets.SSH_PORT }} "~/twin-te/infra/production/db/deploy.sh"
+
+  tag:
+    runs-on: ubuntu-latest
+    needs: [deploy]
+    permissions:
+      contents: write
+    steps:
+      - name: Create tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/git/refs \
+            -f ref="refs/tags/$(TZ=Asia/Tokyo date +%F)-${{ github.run_number }}" \
+            -f sha="${{ github.sha }}"
