@@ -1,8 +1,5 @@
 name: cd-production
 on:
-  push:
-    tags:
-      - "*"
   workflow_dispatch:
 
 jobs:
