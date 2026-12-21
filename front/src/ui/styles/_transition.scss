@@ -46,3 +46,30 @@
     transition: variable.$transition-all;
   }
 }
+
+// Recap（全画面）: 下からスライドイン / 下へスライドアウト
+// ページ遷移の <transition>（app/App.vue）に route.ts の afterEach が name を指定する
+.recap-in {
+  &-enter-from {
+    transform: translateY(100%);
+  }
+
+  &-enter-active {
+    transition: transform 0.3s ease-out;
+  }
+
+  // 遷移元のページを Recap が覆い終わるまで残す（指定しないと即座に消える）
+  &-leave-active {
+    transition: visibility 0s 0.3s;
+  }
+}
+
+.recap-out {
+  &-leave-to {
+    transform: translateY(100%);
+  }
+
+  &-leave-active {
+    transition: transform 0.3s ease-in;
+  }
+}

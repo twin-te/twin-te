@@ -21,6 +21,14 @@ const News = () => import("./pages/news.vue");
 const Settings = () => import("./pages/settings.vue");
 const ImportRoom = () => import("./pages/import-room/index.vue");
 const ImportRoomExcel = () => import("./pages/import-room/excel.vue");
+const Recap = () => import("./pages/recap.vue");
+
+declare module "vue-router" {
+  interface RouteMeta {
+    /** 遷移先のページに付ける <transition> の name。afterEach で決める */
+    transition?: string;
+  }
+}
 
 const history = createWebHistory();
 
@@ -49,6 +57,8 @@ const routes: RouteRecordRaw[] = [
   { path: "/credit/:id", component: Courses },
   { path: "/import-room", component: ImportRoom },
   { path: "/import-room/excel", component: ImportRoomExcel },
+  // Recap は全画面で重ねて表示するので、ウェルカムモーダルは出さない
+  { path: "/recap", component: Recap, meta: { hasWelcomeModal: false } },
   { path: "/:pathMatch(.*)*", component: Error404 },
 ];
 
@@ -58,6 +68,13 @@ const routes: RouteRecordRaw[] = [
 export const router = createRouter({
   history,
   routes,
+});
+
+// Recap は下からスライドインし、閉じるときは下へスライドアウトする（styles/_transition.scss）
+router.afterEach((to, from) => {
+  if (to.path === "/recap") to.meta.transition = "recap-in";
+  else if (from.path === "/recap") to.meta.transition = "recap-out";
+  else to.meta.transition = undefined;
 });
 
 export default router;
