@@ -3,7 +3,12 @@
     <SuspenseBoundary>
       <InitializeApp>
         <Layout>
-          <router-view />
+          <!-- ページ遷移のアニメーションは route.ts の afterEach で meta.transition に指定する -->
+          <router-view v-slot="{ Component, route }">
+            <transition :name="route.meta.transition">
+              <component :is="Component" />
+            </transition>
+          </router-view>
         </Layout>
       </InitializeApp>
     </SuspenseBoundary>

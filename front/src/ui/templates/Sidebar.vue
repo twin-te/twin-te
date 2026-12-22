@@ -78,6 +78,7 @@ const menu = ref<Content[]>(
       link: "/news",
       show: true,
     },
+    { iconName: "auto_awesome", item: "Recap", link: "/recap", show: true },
   ].filter((v) => v.show)
 );
 

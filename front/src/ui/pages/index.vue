@@ -181,72 +181,73 @@
         </template>
       </section>
     </section>
+    <!-- ページ遷移のアニメーションのため、ルート要素は .home 1つにする -->
+    <Modal
+      v-if="duplicateState"
+      class="duplication-modal"
+      size="large"
+      @click="clearDuplicateState"
+    >
+      <template #title>授業が重複しています</template>
+      <template #contents>
+        <p class="modal__text">
+          このコマ({{ dayMap[duplicateState.day] }}曜{{
+            duplicateState.period
+          }}限)には複数の授業が登録されています。
+          不要な授業がある場合、以下から「授業詳細」ページへ移動し右上のメニューから削除してください。
+        </p>
+        <CourseTile
+          v-for="course in duplicateState.courses"
+          :key="course.id"
+          class="modal__course-tile"
+          state="default"
+          :name="course.name"
+          :room="course.room"
+          @click="$router.push(`/course/${course.id}`)"
+        />
+      </template>
+      <template #button>
+        <Button
+          size="medium"
+          layout="fill"
+          color="base"
+          @click="clearDuplicateState"
+        >
+          閉じる
+        </Button>
+      </template>
+    </Modal>
+    <Modal v-if="isNewsModalVisible" size="large" @click="onClickNewsModal">
+      <template #title>Twin:teからの新着お知らせ</template>
+      <template #contents>
+        <div class="news-modal__tips">
+          過去のお知らせは <span class="material-icons">campaign</span>お知らせ
+          で確認できます。
+        </div>
+        <div
+          v-for="{ id, title, content, publishedAt } in unreadAnnouncements"
+          :key="id"
+          class="news-modal__row"
+        >
+          <NewsBox
+            :title="title"
+            :content="content"
+            :publicationDate="formatPublishedAt(publishedAt)"
+          ></NewsBox>
+        </div>
+      </template>
+      <template #button>
+        <Button
+          size="medium"
+          layout="fill"
+          color="primary"
+          @click="onClickNewsModal"
+        >
+          OK
+        </Button>
+      </template>
+    </Modal>
   </div>
-  <Modal
-    v-if="duplicateState"
-    class="duplication-modal"
-    size="large"
-    @click="clearDuplicateState"
-  >
-    <template #title>授業が重複しています</template>
-    <template #contents>
-      <p class="modal__text">
-        このコマ({{ dayMap[duplicateState.day] }}曜{{
-          duplicateState.period
-        }}限)には複数の授業が登録されています。
-        不要な授業がある場合、以下から「授業詳細」ページへ移動し右上のメニューから削除してください。
-      </p>
-      <CourseTile
-        v-for="course in duplicateState.courses"
-        :key="course.id"
-        class="modal__course-tile"
-        state="default"
-        :name="course.name"
-        :room="course.room"
-        @click="$router.push(`/course/${course.id}`)"
-      />
-    </template>
-    <template #button>
-      <Button
-        size="medium"
-        layout="fill"
-        color="base"
-        @click="clearDuplicateState"
-      >
-        閉じる
-      </Button>
-    </template>
-  </Modal>
-  <Modal v-if="isNewsModalVisible" size="large" @click="onClickNewsModal">
-    <template #title>Twin:teからの新着お知らせ</template>
-    <template #contents>
-      <div class="news-modal__tips">
-        過去のお知らせは <span class="material-icons">campaign</span>お知らせ
-        で確認できます。
-      </div>
-      <div
-        v-for="{ id, title, content, publishedAt } in unreadAnnouncements"
-        :key="id"
-        class="news-modal__row"
-      >
-        <NewsBox
-          :title="title"
-          :content="content"
-          :publicationDate="formatPublishedAt(publishedAt)"
-        ></NewsBox>
-      </div>
-    </template>
-    <template #button>
-      <Button
-        size="medium"
-        layout="fill"
-        color="primary"
-        @click="onClickNewsModal"
-      >
-        OK
-      </Button>
-    </template>
-  </Modal>
 </template>
 
 <script setup lang="ts">
