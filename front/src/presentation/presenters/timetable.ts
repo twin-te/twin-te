@@ -126,6 +126,24 @@ export const getDisplayTimetable = <
     }
   });
 
+  targetSpecialDays.forEach((day) => {
+    // 各科目の開講モジュールを modules の順序で表す
+    const getModuleIndexes = ({ id }: { id: string }) =>
+      courseIdToSchedules[id]["special"]
+        .filter((schedule) => schedule.day === day)
+        .map(({ module }) => modules.indexOf(module));
+
+    // 開始モジュールが早い順、同じ場合は終了モジュールが早い順
+    displaySpecialTimetable[day].sort((courseA, courseB) => {
+      const indexesA = getModuleIndexes(courseA);
+      const indexesB = getModuleIndexes(courseB);
+      return (
+        Math.min(...indexesA) - Math.min(...indexesB) ||
+        Math.max(...indexesA) - Math.max(...indexesB)
+      );
+    });
+  });
+
   return {
     normal: diaplayNormalTimetable,
     special: displaySpecialTimetable,
